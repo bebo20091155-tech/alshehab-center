@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>مركز الشهاب للخدمات الحكومية</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+body{
+font-family:Tahoma;
+direction:rtl;
+background:#eef2f7;
+margin:0;
+text-align:center;
+}
+
+header{
+background:#0d47a1;
+color:white;
+padding:20px;
+font-size:28px;
+font-weight:bold;
+}
+
+.container{
+width:90%;
+max-width:1000px;
+margin:auto;
+background:white;
+padding:20px;
+margin-top:20px;
+border-radius:10px;
+box-shadow:0 0 15px rgba(0,0,0,0.1);
+}
+
+input{
+width:85%;
+padding:10px;
+margin:5px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+background:#0d47a1;
+color:white;
+border:none;
+padding:10px 18px;
+margin:5px;
+border-radius:6px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1565c0;
+}
+
+table{
+width:100%;
+margin-top:20px;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid #ddd;
+padding:10px;
+}
+
+th{
+background:#0d47a1;
+color:white;
+}
+
+.delete{
+background:red;
+}
+
+.search{
+width:50%;
+}
+
+#qrcode{
+margin-top:20px;
+}
+
+.count{
+font-size:18px;
+margin-top:10px;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+مركز الشهاب للخدمات الحكومية
+</header>
+
+<div class="container">
+
+<h3>تسجيل عميل</h3>
+
+<input id="name" placeholder="اسم العميل">
+<input id="phone" placeholder="رقم الهاتف">
+<input id="service" placeholder="نوع الخدمة">
+
+<br>
+
+<button onclick="addClient()">تسجيل</button>
+<button onclick="createQR()">إنشاء QR للموقع</button>
+
+<div id="qrcode"></div>
+
+<br>
+
+<input class="search" id="search" placeholder="بحث عن عميل..." onkeyup="searchClient()">
+
+<div class="count">
+عدد العملاء: <span id="total"></span>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>الاسم</th>
+<th>الهاتف</th>
+<th>الخدمة</th>
+<th>حذف</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+
+</div>
+
+<script>
+
+let clients = JSON.parse(localStorage.getItem("clients")) || [];
+
+function save(){
+localStorage.setItem("clients", JSON.stringify(clients));
+}
+
+function addClient(){
+
+let name=document.getElementById("name").value;
+let phone=document.getElementById("phone").value;
+let service=document.getElementById("service").value;
+
+if(name=="" || phone==""){
+alert("ادخل البيانات");
+return;
+}
+
+clients.push({name,phone,service});
+
+save();
+showClients();
+
+document.getElementById("name").value="";
+document.getElementById("phone").value="";
+document.getElementById("service").value="";
+}
+
+function showClients(){
+
+let table=document.getElementById("table");
+table.innerHTML="";
+
+clients.forEach((c,i)=>{
+
+table.innerHTML+=`
+<tr>
+<td>${i+1}</td>
+<td>${c.name}</td>
+<td>${c.phone}</td>
+<td>${c.service}</td>
+<td><button class="delete" onclick="deleteClient(${i})">حذف</button></td>
+</tr>
+`;
+
+});
+
+document.getElementById("total").innerText=clients.length;
+}
+
+function deleteClient(i){
+clients.splice(i,1);
+save();
+showClients();
+}
+
+function searchClient(){
+
+let value=document.getElementById("search").value.toLowerCase();
+let rows=document.querySelectorAll("#table tr");
+
+rows.forEach(row=>{
+let name=row.children[1].innerText.toLowerCase();
+row.style.display=name.includes(value) ? "" : "none";
+});
+}
+
+function createQR(){
+document.getElementById("qrcode").innerHTML="";
+new QRCode(document.getElementById("qrcode"), {
+text: window.location.href,
+width:150,
+height:150
+});
+}
+
+showClients();
+</script>
+
+</body>
+</html>
